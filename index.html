@@ -1,17 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-   <!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Task Manager - Version 0</title>
+<title>Task Manager - Version 1</title>
 <style>
   body {
     font-family: Arial, sans-serif;
@@ -38,21 +30,33 @@
   th {
     background: #f1f1f1;
   }
+  button {
+    padding: 6px 10px;
+    border: none;
+    background: #e74c3c;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #c0392b;
+  }
 </style>
 </head>
 <body>
 
 <div class="card">
-  <h2>📋 Task Manager - Version 0</h2>
-  <p>Tableau des tâches (statique, sans action).</p>
+  <h2>📋 Task Manager - Version 1</h2>
+  <p>Voici une table avec 5 tâches pré-remplies et un bouton "Delete" pour chaque ligne.</p>
 
-  <table>
+  <table id="tasksTable">
     <thead>
       <tr>
         <th>#</th>
         <th>Task Name</th>
         <th>Duration (days)</th>
         <th>Predecessor</th>
+        <th>Action</th>
       </tr>
     </thead>
     <tbody>
@@ -61,36 +65,43 @@
         <td>Design</td>
         <td>5</td>
         <td>-</td>
+        <td><button onclick="deleteRow(this)">Delete</button></td>
       </tr>
       <tr>
         <td>2</td>
         <td>Development</td>
         <td>10</td>
         <td>1</td>
+        <td><button onclick="deleteRow(this)">Delete</button></td>
       </tr>
       <tr>
         <td>3</td>
         <td>Testing</td>
         <td>4</td>
         <td>2</td>
+        <td><button onclick="deleteRow(this)">Delete</button></td>
       </tr>
       <tr>
         <td>4</td>
         <td>Deployment</td>
-        <td>22</td>
+        <td>2</td>
         <td>3</td>
+        <td><button onclick="deleteRow(this)">Delete</button></td>
       </tr>
       <tr>
         <td>5</td>
         <td>Maintenance</td>
         <td>3</td>
         <td>4</td>
+        <td><button onclick="deleteRow(this)">Delete</button></td>
       </tr>
     </tbody>
   </table>
 </div>
 
-</body>
-</html> 
-</body>
-</html>
+<script>
+function deleteRow(btn) {
+  const row = btn.closest("tr");
+  row.remove();
+}
+</script>
