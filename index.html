@@ -1,107 +1,148 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Task Manager - Version 1</title>
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #f6f7fb;
-    margin: 20px;
-  }
-  .card {
-    max-width: 800px;
-    margin: 0 auto;
-    background: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    box-shadow: 0 6px 18px rgba(0,0,0,0.1);
-  }
-  table {
-    width: 100%;
-    border-collapse: collapse;
-  }
-  th, td {
-    padding: 10px;
-    border-bottom: 1px solid #ddd;
-    text-align: left;
-  }
-  th {
-    background: #f1f1f1;
-  }
-  button {
-    padding: 6px 10px;
-    border: none;
-    background: #e74c3c;
-    color: white;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-  button:hover {
-    background: #c0392b;
-  }
-</style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Project: Task Manager - Gantt Chart (HTML)</title>
+  <style>
+    :root{font-family:Inter,system-ui,Arial,Helvetica,sans-serif;color:#111}
+    body{margin:20px;background:#f6f7fb}
+    .card{max-width:900px;margin:0 auto;background:#fff;padding:20px;border-radius:10px;box-shadow:0 6px 18px rgba(13,18,30,0.08)}
+    h1{font-size:20px;margin:0 0 8px}
+    p.lead{color:#555;margin:0 0 16px}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #eee;text-align:left}
+    th{font-weight:600;color:#333}
+    .actions button{padding:6px 10px;border-radius:6px;border:1px solid #ddd;background:#fff;cursor:pointer}
+    .actions button.delete{color:#a00;border-color:#f2c0c0}
+    .summary{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .add-form{display:grid;grid-template-columns:1fr 120px 80px 120px;gap:8px;margin-top:14px}
+    input[type="text"],input[type="number"]{padding:8px;border:1px solid #ddd;border-radius:6px}
+    .btn-add{background:#2b6cb0;color:#fff;border:none;padding:9px;border-radius:6px;cursor:pointer}
+    .muted{color:#666;font-size:13px}
+    @media(max-width:700px){.add-form{grid-template-columns:1fr;}}
+  </style>
 </head>
 <body>
+  <div class="card">
+    <h1>Project: Task Manager - Gantt Chart</h1>
+    <p class="lead">Tableau des tâches (Task Name, Duration en jours, Predecessor). 5 tâches pré-remplies, possibilité de supprimer et d'ajouter. La durée totale se met à jour automatiquement.</p>
 
-<div class="card">
-  <h2>📋 Task Manager - Version 1</h2>
-  <p>Voici une table avec 5 tâches pré-remplies et un bouton "Delete" pour chaque ligne.</p>
+    <div style="overflow-x:auto">
+      <table id="tasksTable" aria-describedby="table-desc">
+        <caption id="table-desc" style="caption-side:top;text-align:left;display:none">Liste des tâches du projet</caption>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Task Name</th>
+            <th>Duration (days)</th>
+            <th>Predecessor</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- rows injected by JavaScript -->
+        </tbody>
+      </table>
+    </div>
 
-  <table id="tasksTable">
-    <thead>
-      <tr>
-        <th>#</th>
-        <th>Task Name</th>
-        <th>Duration (days)</th>
-        <th>Predecessor</th>
-        <th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>1</td>
-        <td>Design</td>
-        <td>5</td>
-        <td>-</td>
-        <td><button onclick="deleteRow(this)">Delete</button></td>
-      </tr>
-      <tr>
-        <td>2</td>
-        <td>Development</td>
-        <td>10</td>
-        <td>1</td>
-        <td><button onclick="deleteRow(this)">Delete</button></td>
-      </tr>
-      <tr>
-        <td>3</td>
-        <td>Testing</td>
-        <td>4</td>
-        <td>2</td>
-        <td><button onclick="deleteRow(this)">Delete</button></td>
-      </tr>
-      <tr>
-        <td>4</td>
-        <td>Deployment</td>
-        <td>2</td>
-        <td>3</td>
-        <td><button onclick="deleteRow(this)">Delete</button></td>
-      </tr>
-      <tr>
-        <td>5</td>
-        <td>Maintenance</td>
-        <td>3</td>
-        <td>4</td>
-        <td><button onclick="deleteRow(this)">Delete</button></td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+    <div class="summary">
+      <div>
+        <div class="muted">Total project duration:</div>
+        <div id="totalDuration" style="font-weight:700;font-size:18px">0 days</div>
+      </div>
+      <div class="muted">(auto-updates)</div>
+    </div>
 
-<script>
-function deleteRow(btn) {
-  const row = btn.closest("tr");
-  row.remove();
-}
-</script>
+    <form id="addForm" class="add-form" onsubmit="return false;" aria-label="Ajouter une tâche">
+      <input id="taskName" type="text" placeholder="Task name (ex: Design)" />
+      <input id="taskDuration" type="number" min="0" value="1" />
+      <input id="taskPredecessor" type="text" placeholder="Predecessor (id ou '-')" />
+      <button id="addBtn" class="btn-add">Add task</button>
+    </form>
+
+    <p class="muted" style="margin-top:10px">Commit suggestions: step1: display task table with static data • step2: add delete button functionality • step3: add automatic total duration calculation</p>
+  </div>
+
+  <script>
+    // Données initiales (5 tâches pré-remplies)
+    const initialTasks = [
+      { id: 1, name: 'Project kickoff', duration: 2, predecessor: '-' },
+      { id: 2, name: 'Requirements', duration: 5, predecessor: '1' },
+      { id: 3, name: 'Design', duration: 4, predecessor: '2' },
+      { id: 4, name: 'Implementation', duration: 10, predecessor: '3' },
+      { id: 5, name: 'Testing & Delivery', duration: 3, predecessor: '4' }
+    ];
+
+    let tasks = initialTasks.slice();
+
+    const tbody = document.querySelector('#tasksTable tbody');
+    const totalEl = document.getElementById('totalDuration');
+
+    function render() {
+      tbody.innerHTML = '';
+      if (tasks.length === 0) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = '<td colspan="5" style="text-align:center;padding:16px;color:#666">No tasks — add some below.</td>';
+        tbody.appendChild(tr);
+      } else {
+        tasks.forEach((t, idx) => {
+          const tr = document.createElement('tr');
+          tr.innerHTML = `
+            <td>${idx+1}</td>
+            <td>${escapeHtml(t.name)}</td>
+            <td>${Number(t.duration)}</td>
+            <td>${escapeHtml(t.predecessor)}</td>
+            <td class="actions"><button class="delete" data-id="${t.id}">Delete</button></td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      // attach delete handlers
+      tbody.querySelectorAll('button.delete').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const id = Number(e.currentTarget.dataset.id);
+          deleteTask(id);
+        });
+      });
+
+      updateTotal();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      render();
+    }
+
+    function updateTotal() {
+      const total = tasks.reduce((s,t) => s + Number(t.duration || 0), 0);
+      totalEl.textContent = `${total} day${total > 1 ? 's' : ''}`;
+    }
+
+    // Add task form
+    document.getElementById('addBtn').addEventListener('click', () => {
+      const name = document.getElementById('taskName').value.trim() || `Task ${tasks.length+1}`;
+      const duration = Math.max(0, Number(document.getElementById('taskDuration').value) || 0);
+      const pred = document.getElementById('taskPredecessor').value.trim() || '-';
+      const newId = tasks.length ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
+      tasks.push({ id: newId, name, duration, predecessor: pred });
+      // reset inputs
+      document.getElementById('taskName').value = '';
+      document.getElementById('taskDuration').value = 1;
+      document.getElementById('taskPredecessor').value = '';
+      render();
+    });
+
+    // small helper to avoid HTML injection
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>\"]/g, function (s) {
+        return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]);
+      });
+    }
+
+    // initial render
+    render();
+  </script>
+</body>
+</html>
